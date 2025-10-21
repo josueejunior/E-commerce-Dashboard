@@ -1,0 +1,44 @@
+.temperature-chart {
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+}
+
+.temperature-chart svg {
+    width: 100%;
+    height: auto;
+}
+
+.temperature-chart .x-axis,
+.temperature-chart .y-axis {
+    color: #718096;
+}
+
+.temperature-chart .x-axis line,
+.temperature-chart .y-axis line,
+.temperature-chart .x-axis path,
+.temperature-chart .y-axis path {
+    stroke: #e2e8f0;
+}
+
+.temperature-chart .dot {
+    cursor: pointer;
+    transition: r 0.2s ease;
+}
+
+.temperature-chart .dot:hover {
+    r: 7;
+}
+
+.temperature-chart .line {
+    transition: stroke-width 0.2s ease;
+}
+
+.no-data {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    color: #718096;
+    font-size: 1.125rem;
+}
