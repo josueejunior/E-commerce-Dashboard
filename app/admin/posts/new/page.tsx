@@ -1,0 +1,338 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import MarkdownEditor from "@/components/MarkdownEditor";
+import toast from "react-hot-toast";
+
+export default function NewPostPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    title: "",
+    content: "",
+    excerpt: "",
+    coverImage: "",
+    published: false,
+    featured: false,
+    metaTitle: "",
+    metaDescription: "",
+    metaKeywords: "",
+    author: "",
+    authorEmail: "",
+    categories: "",
+    tags: "",
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const postData = {
+        ...formData,
+        metaKeywords: formData.metaKeywords
+          .split(",")
+          .map((k) => k.trim())
+          .filter(Boolean),
+        categories: formData.categories
+          .split(",")
+          .map((c) => c.trim())
+          .filter(Boolean),
+        tags: formData.tags
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean),
+      };
+
+      const response = await fetch("/api/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(postData),
+      });
+
+      if (!response.ok) throw new Error("Failed to create post");
+
+      const post = await response.json();
+      toast.success("Post created successfully!");
+      router.push("/admin");
+    } catch (error) {
+      console.error("Error creating post:", error);
+      toast.error("Failed to create post");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mb-8">
+        <h2 className="text-3xl font-bold text-gray-900">Create New Post</h2>
+        <p className="text-gray-600 mt-1">
+          Write and publish your blog content
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Basic Information */}
+        <div className="bg-white rounded-lg shadow p-6 space-y-6">
+          <h3 className="text-xl font-semibold text-gray-900 mb-4">
+            Basic Information
+          </h3>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Title *
+            </label>
+            <input
+              type="text"
+              required
+              value={formData.title}
+              onChange={(e) =>
+                setFormData({ ...formData, title: e.target.value })
+              }
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="Enter post title"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Excerpt *
+            </label>
+            <textarea
+              required
+              value={formData.excerpt}
+              onChange={(e) =>
+                setFormData({ ...formData, excerpt: e.target.value })
+              }
+              rows={3}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="Brief summary of your post"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Content *
+            </label>
+            <MarkdownEditor
+              value={formData.content}
+              onChange={(value) =>
+                setFormData({ ...formData, content: value })
+              }
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Cover Image URL
+            </label>
+            <input
+              type="text"
+              value={formData.coverImage}
+              onChange={(e) =>
+                setFormData({ ...formData, coverImage: e.target.value })
+              }
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="https://example.com/image.jpg"
+            />
+          </div>
+        </div>
+
+        {/* Author Information */}
+        <div className="bg-white rounded-lg shadow p-6 space-y-6">
+          <h3 className="text-xl font-semibold text-gray-900 mb-4">
+            Author Information
+          </h3>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Author Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={formData.author}
+                onChange={(e) =>
+                  setFormData({ ...formData, author: e.target.value })
+                }
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                placeholder="John Doe"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Author Email
+              </label>
+              <input
+                type="email"
+                value={formData.authorEmail}
+                onChange={(e) =>
+                  setFormData({ ...formData, authorEmail: e.target.value })
+                }
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                placeholder="john@example.com"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Categories and Tags */}
+        <div className="bg-white rounded-lg shadow p-6 space-y-6">
+          <h3 className="text-xl font-semibold text-gray-900 mb-4">
+            Categories & Tags
+          </h3>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Categories
+              </label>
+              <input
+                type="text"
+                value={formData.categories}
+                onChange={(e) =>
+                  setFormData({ ...formData, categories: e.target.value })
+                }
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                placeholder="Technology, Web Development (comma separated)"
+              />
+              <p className="text-sm text-gray-500 mt-1">
+                Separate multiple categories with commas
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Tags
+              </label>
+              <input
+                type="text"
+                value={formData.tags}
+                onChange={(e) =>
+                  setFormData({ ...formData, tags: e.target.value })
+                }
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                placeholder="nextjs, react, cms (comma separated)"
+              />
+              <p className="text-sm text-gray-500 mt-1">
+                Separate multiple tags with commas
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* SEO Settings */}
+        <div className="bg-white rounded-lg shadow p-6 space-y-6">
+          <h3 className="text-xl font-semibold text-gray-900 mb-4">
+            SEO Settings
+          </h3>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Meta Title
+            </label>
+            <input
+              type="text"
+              value={formData.metaTitle}
+              onChange={(e) =>
+                setFormData({ ...formData, metaTitle: e.target.value })
+              }
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="SEO-optimized title (leave empty to use post title)"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Meta Description
+            </label>
+            <textarea
+              value={formData.metaDescription}
+              onChange={(e) =>
+                setFormData({ ...formData, metaDescription: e.target.value })
+              }
+              rows={3}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="SEO-optimized description (leave empty to use excerpt)"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Meta Keywords
+            </label>
+            <input
+              type="text"
+              value={formData.metaKeywords}
+              onChange={(e) =>
+                setFormData({ ...formData, metaKeywords: e.target.value })
+              }
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="seo, keywords, blog (comma separated)"
+            />
+          </div>
+        </div>
+
+        {/* Publish Settings */}
+        <div className="bg-white rounded-lg shadow p-6 space-y-4">
+          <h3 className="text-xl font-semibold text-gray-900 mb-4">
+            Publish Settings
+          </h3>
+
+          <div className="flex items-center gap-6">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formData.published}
+                onChange={(e) =>
+                  setFormData({ ...formData, published: e.target.checked })
+                }
+                className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+              />
+              <span className="text-sm font-medium text-gray-700">
+                Publish immediately
+              </span>
+            </label>
+
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formData.featured}
+                onChange={(e) =>
+                  setFormData({ ...formData, featured: e.target.checked })
+                }
+                className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+              />
+              <span className="text-sm font-medium text-gray-700">
+                Mark as featured
+              </span>
+            </label>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex items-center justify-end gap-4">
+          <button
+            type="button"
+            onClick={() => router.push("/admin")}
+            className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors font-medium"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? "Creating..." : "Create Post"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
